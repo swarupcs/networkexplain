@@ -1,4 +1,5 @@
-import assets from "@fastify/static";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import Fastify from "fastify";
 import { z } from "zod";
 import { analyze } from "../../packages/compose";
@@ -106,6 +107,21 @@ export function server(
 			signal ? AbortSignal.any([signal, controller.signal]) : controller.signal,
 		);
 	});
-	if (root) app.register(assets, { root });
+	if (root) {
+		// Register exact build artifacts. Request paths never become filesystem paths.
+		const register = (route: string, file: string, mime: string) => {
+			const body = readFileSync(join(root, file));
+			app.get(route, async (_, reply) => reply.type(mime).send(body));
+		};
+		register("/", "index.html", "text/html; charset=utf-8");
+		for (const file of readdirSync(join(root, "assets"))) {
+			if (!/^[a-zA-Z0-9_-]+\.(css|js)$/.test(file)) continue;
+			register(
+				`/assets/${file}`,
+				`assets/${file}`,
+				file.endsWith(".css") ? "text/css" : "text/javascript",
+			);
+		}
+	}
 	return app;
 }
