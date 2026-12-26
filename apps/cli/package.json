@@ -1,0 +1,5 @@
+{
+	"name": "@networkexplain/cli",
+	"private": true,
+	"type": "module"
+}

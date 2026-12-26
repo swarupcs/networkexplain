@@ -1,0 +1,15 @@
+services:
+  api:
+    image: node:22-alpine
+    command: ["node", "-e", "setInterval(()=>{},60000)"]
+    depends_on: [web]
+  web:
+    image: node:22-alpine
+    command: ["node", "-e", "require('http').createServer((req,res)=>res.end('hello')).listen(8080)"]
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(1)"]
+      interval: 2s
+      retries: 1
+x-networkexplain:
+  - {source: api, destination: web, port: 8080}

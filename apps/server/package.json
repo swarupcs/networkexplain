@@ -1,0 +1,5 @@
+{
+	"name": "@networkexplain/server",
+	"private": true,
+	"type": "module"
+}

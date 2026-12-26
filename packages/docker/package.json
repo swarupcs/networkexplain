@@ -1,0 +1,5 @@
+{
+	"name": "@networkexplain/docker",
+	"private": true,
+	"type": "module"
+}

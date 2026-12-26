@@ -1,0 +1,14 @@
+services:
+  api:
+    image: node:22-alpine
+    command: ["node", "-e", "setInterval(()=>{},60000)"]
+    depends_on: [web]
+  web:
+    image: node:22-alpine
+    command: ["node", "-e", "require('http').createServer((req,res)=>res.end('hello')).listen(8080)"]
+    expose: ["8080"]
+    networks:
+      default:
+        aliases: [frontend]
+x-networkexplain:
+  - {source: api, destination: front, port: 8080}
